@@ -7,22 +7,23 @@ import TranscriptAnalyzer from '@/components/TranscriptAnalyzer';
 import { showSuccess, showError } from '@/utils/toast';
 
 const Index = () => {
-  const [uploadedAudio, setUploadedAudio] = useState<File | null>(null);
-  const [audioUrl, setAudioUrl] = useState<string>('');
+  const [uploadedFile, setUploadedFile] = useState<File | null>(null);
+  const [mediaUrl, setMediaUrl] = useState<string>('');
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [analysisResults, setAnalysisResults] = useState<any>(null);
   const [transcript, setTranscript] = useState<string>('');
 
-  const handleAudioUpload = (file: File) => {
-    setUploadedAudio(file);
+  const handleFileUpload = (file: File) => {
+    setUploadedFile(file);
     const url = URL.createObjectURL(file);
-    setAudioUrl(url);
-    showSuccess('Audio file uploaded successfully!');
+    setMediaUrl(url);
+    const fileType = file.type.startsWith('video/') ? 'Video' : 'Audio';
+    showSuccess(`${fileType} file uploaded successfully!`);
   };
 
-  const analyzeAudio = async () => {
-    if (!uploadedAudio) {
-      showError('Please upload an audio file first');
+  const analyzeMedia = async () => {
+    if (!uploadedFile) {
+      showError('Please upload a file first');
       return;
     }
 
@@ -37,9 +38,11 @@ const Index = () => {
       setAnalysisResults(mockResults);
       setTranscript(mockResults.transcript);
       setIsAnalyzing(false);
-      showSuccess('Audio analysis completed!');
+      showSuccess('Media analysis completed!');
     }, 3000);
   };
+
+  const isVideoFile = uploadedFile?.type.startsWith('video/');
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 p-6">
@@ -49,33 +52,40 @@ const Index = () => {
           <h1 className="text-4xl font-bold text-gray-900 mb-2">MyEnglishTutor</h1>
           <p className="text-lg text-gray-600">AI-Powered English Speaking Coach</p>
           <p className="text-sm text-gray-500 mt-2">
-            Upload your meeting recordings to find and correct speaking mistakes
+            Upload your meeting recordings (audio or video) to find and correct speaking mistakes
           </p>
         </div>
 
-        {/* Audio Upload Section */}
+        {/* File Upload Section */}
         <Card className="mb-8">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <Upload className="w-5 h-5" />
-              Upload Your Meeting Audio
+              Upload Your Meeting Recording
             </CardTitle>
             <p className="text-sm text-gray-600">
-              Upload meeting recordings or conversations to analyze your speech and find mistakes
+              Upload meeting recordings or conversations (audio or video files) to analyze your speech and find mistakes
             </p>
           </CardHeader>
           <CardContent>
-            <AudioUploader onAudioUpload={handleAudioUpload} />
+            <AudioUploader onAudioUpload={handleFileUpload} />
             
-            {audioUrl && (
+            {mediaUrl && (
               <div className="mt-4 space-y-4">
-                <audio controls className="w-full">
-                  <source src={audioUrl} type="audio/mpeg" />
-                  Your browser does not support the audio element.
-                </audio>
+                {isVideoFile ? (
+                  <video controls className="w-full max-h-96 rounded-lg">
+                    <source src={mediaUrl} type={uploadedFile?.type} />
+                    Your browser does not support the video element.
+                  </video>
+                ) : (
+                  <audio controls className="w-full">
+                    <source src={mediaUrl} type={uploadedFile?.type} />
+                    Your browser does not support the audio element.
+                  </audio>
+                )}
                 
                 <Button 
-                  onClick={analyzeAudio} 
+                  onClick={analyzeMedia} 
                   disabled={isAnalyzing}
                   className="w-full"
                 >
