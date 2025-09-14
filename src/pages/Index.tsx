@@ -2,12 +2,13 @@ import React, { useState, useRef } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Upload, Mic, Play, Pause, RotateCcw } from 'lucide-react';
+import { Upload, Mic, Play, Pause, RotateCcw, FileText } from 'lucide-react';
 import AudioUploader from '@/components/AudioUploader';
 import PronunciationTrainer from '@/components/PronunciationTrainer';
 import VocabularyBuilder from '@/components/VocabularyBuilder';
 import ListeningExercise from '@/components/ListeningExercise';
 import FluentyTrainer from '@/components/FluentyTrainer';
+import TranscriptAnalyzer from '@/components/TranscriptAnalyzer';
 import { showSuccess, showError } from '@/utils/toast';
 
 const Index = () => {
@@ -15,6 +16,7 @@ const Index = () => {
   const [audioUrl, setAudioUrl] = useState<string>('');
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [analysisResults, setAnalysisResults] = useState<any>(null);
+  const [transcript, setTranscript] = useState<string>('');
 
   const handleAudioUpload = (file: File) => {
     setUploadedAudio(file);
@@ -53,10 +55,12 @@ const Index = () => {
         intonation: {
           score: 75,
           feedback: 'Good stress patterns, work on question intonation'
-        }
+        },
+        transcript: "Sample transcript would appear here..."
       };
       
       setAnalysisResults(mockResults);
+      setTranscript(mockResults.transcript);
       setIsAnalyzing(false);
       showSuccess('Audio analysis completed!');
     }, 3000);
@@ -69,6 +73,9 @@ const Index = () => {
         <div className="text-center mb-8">
           <h1 className="text-4xl font-bold text-gray-900 mb-2">MyEnglishTutor</h1>
           <p className="text-lg text-gray-600">AI-Powered English Speaking Coach</p>
+          <p className="text-sm text-gray-500 mt-2">
+            Upload your meeting recordings or conversations for detailed speech analysis
+          </p>
         </div>
 
         {/* Audio Upload Section */}
@@ -76,8 +83,11 @@ const Index = () => {
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <Upload className="w-5 h-5" />
-              Upload Your Audio
+              Upload Your Audio Recording
             </CardTitle>
+            <p className="text-sm text-gray-600">
+              Upload meeting recordings, conversations, or practice sessions for detailed analysis
+            </p>
           </CardHeader>
           <CardContent>
             <AudioUploader onAudioUpload={handleAudioUpload} />
@@ -94,7 +104,7 @@ const Index = () => {
                   disabled={isAnalyzing}
                   className="w-full"
                 >
-                  {isAnalyzing ? 'Analyzing...' : 'Analyze My Speech'}
+                  {isAnalyzing ? 'Analyzing Speech & Creating Transcript...' : 'Analyze My Speech'}
                 </Button>
               </div>
             )}
@@ -102,14 +112,19 @@ const Index = () => {
         </Card>
 
         {/* Training Modules */}
-        <Tabs defaultValue="pronunciation" className="space-y-6">
-          <TabsList className="grid w-full grid-cols-5">
+        <Tabs defaultValue="transcript" className="space-y-6">
+          <TabsList className="grid w-full grid-cols-6">
+            <TabsTrigger value="transcript">Transcript Analysis</TabsTrigger>
             <TabsTrigger value="pronunciation">Pronunciation</TabsTrigger>
             <TabsTrigger value="listening">Listening</TabsTrigger>
             <TabsTrigger value="vocabulary">Vocabulary</TabsTrigger>
             <TabsTrigger value="fluency">Fluency</TabsTrigger>
             <TabsTrigger value="intonation">Stress & Intonation</TabsTrigger>
           </TabsList>
+
+          <TabsContent value="transcript">
+            <TranscriptAnalyzer transcript={transcript} analysisResults={analysisResults} />
+          </TabsContent>
 
           <TabsContent value="pronunciation">
             <PronunciationTrainer analysisResults={analysisResults?.pronunciation} />
@@ -155,6 +170,7 @@ const Index = () => {
                     </div>
                   ) : (
                     <div className="text-center py-8">
+                      <FileText className="w-16 h-16 text-gray-400 mx-auto mb-4" />
                       <p className="text-gray-500 mb-4">Upload and analyze your audio to get personalized intonation feedback</p>
                       <div className="bg-gray-50 p-4 rounded-lg">
                         <h4 className="font-medium mb-2">General Tips:</h4>
